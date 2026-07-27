@@ -1,0 +1,15 @@
+async function enviarMensagem() {
+    let texto = document.getElementById("mensagem").value;
+
+    const resposta = await fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ mensagem: texto })
+    });
+
+    const dados = await resposta.json();
+
+    document.getElementById("respostaIA").innerText = "IA: " + dados.resposta;
+}
