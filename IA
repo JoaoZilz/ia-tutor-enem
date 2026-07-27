@@ -1,0 +1,48 @@
+from transformers import pipeline
+#Usa um prompt do hugging face
+# Carrega o modelo de IA
+generator = pipeline(
+    "text-generation",
+    model="tiiuae/falcon-7b-instruct",
+    device_map="auto"  # Usa GPU se tiver
+)
+
+print("🤖 IA pronta para conversar!")
+#não funciona
+# Histórico da conversa
+history_list = []
+
+def responder_ia(pergunta):
+    global history_list
+
+    # Adiciona a pergunta ao histórico
+    history_list.append(f"Usuário: {pergunta}\nAssistente:")
+
+    # Mantém apenas as últimas 6 mensagens
+    if len(history_list) > 6:
+        history_list = history_list[-6:]
+
+    # Junta tudo em um texto só
+    history = "\n".join(history_list)
+
+    # Gera a resposta
+    resposta = generator(
+        history,
+        max_new_tokens=200,
+        temperature=0.7,
+        top_p=0.9,
+        repetition_penalty=1.2,
+        pad_token_id=50256,
+        truncation=True
+    )
+
+    # Extrai apenas a resposta da IA
+    resposta_texto = resposta[0]["generated_text"].split("Assistente:")[-1].strip()
+
+    # Remove qualquer repetição do usuário
+    resposta_texto = resposta_texto.split("Usuário:")[0].strip()
+    
+    # Salva a resposta no histórico
+    history_list[-1] += f" {resposta_texto}"
+    #não funciona
+    return resposta_texto
